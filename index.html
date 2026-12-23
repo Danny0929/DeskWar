@@ -76,9 +76,9 @@
 
     const config = {
       arguments: [],
-      dataUrl: buildUrl + "/dfcd19ac71a951889142d1b83f21df4d.data.unityweb",
-      frameworkUrl: buildUrl + "/03000f10879b80414a99595e5899fd36.framework.js.unityweb",
-      codeUrl: buildUrl + "/5d3bce85e285a88ea294b219dd16d922.wasm.unityweb",
+      dataUrl: buildUrl + "/7db3be8479c644df917df8934bafe500.data.unityweb",
+      frameworkUrl: buildUrl + "/728b4d2a3e927a79aa37c832a320066b.framework.js.unityweb",
+      codeUrl: buildUrl + "/5a5c00f44580e033861a7fc50856bd9b.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       fullscreenElementID: fullscreenContainer.id,
       companyName: "DefaultCompany",
@@ -88,7 +88,7 @@
     };
 
     const loader = document.createElement("script");
-    loader.src = buildUrl + "/4b6953f211d107812e23196ede2f40f1.loader.js";
+    loader.src = buildUrl + "/c1f51691ccf24b162926d63c5055d0e7.loader.js";
     loader.onerror = () => showBanner("Unable to load the game.", "error");
     loader.onload = () => {
       createUnityInstance(canvas, config, progress => {
