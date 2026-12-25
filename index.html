@@ -59,6 +59,44 @@
     </div>
   </main>
   <script>
+    // Browsers stop requestAnimationFrame in hidden tabs, which froze the host's room while they
+    // switched away to send the invite code. A worker timer keeps the game running meanwhile.
+    (() => {
+      const nativeRequest = window.requestAnimationFrame.bind(window);
+      const pending = new Map();
+      let nextId = 0;
+      const run = (id, time) => {
+        const callback = pending.get(id);
+        if (pending.delete(id)) callback(time);
+      };
+      const schedule = id => nativeRequest(time => run(id, time));
+      let worker;
+      try {
+        worker = new Worker(URL.createObjectURL(new Blob([
+          "let t; onmessage = e => { clearInterval(t); if (e.data) t = setInterval(() => postMessage(0), 33); };"
+        ], { type: "application/javascript" })));
+      } catch (error) {
+        console.warn("Background play is unavailable: " + error);
+        return;
+      }
+      window.requestAnimationFrame = callback => {
+        const id = ++nextId;
+        pending.set(id, callback);
+        if (!document.hidden) schedule(id);
+        return id;
+      };
+      window.cancelAnimationFrame = id => { pending.delete(id); };
+      worker.onmessage = () => {
+        if (document.hidden) [...pending.keys()].forEach(id => run(id, performance.now()));
+      };
+      const update = () => {
+        worker.postMessage(document.hidden);
+        if (!document.hidden) [...pending.keys()].forEach(schedule);
+      };
+      document.addEventListener("visibilitychange", update);
+      update();
+    })();
+
     const canvas = document.getElementById("unity-canvas");
     const statusText = document.getElementById("unity-status");
     const fullscreenButton = document.getElementById("unity-fullscreen-button");
@@ -76,9 +114,9 @@
 
     const config = {
       arguments: [],
-      dataUrl: buildUrl + "/b0a7047b795573cb5d9c01a2d8be6733.data.unityweb",
-      frameworkUrl: buildUrl + "/e0c75d718e636d804ed879ef6b010670.framework.js.unityweb",
-      codeUrl: buildUrl + "/d9faa8482bd0fed50ddd47fd2515ee35.wasm.unityweb",
+      dataUrl: buildUrl + "/6f0f3b06238a4a28bb0bd7ea08d5fe17.data.unityweb",
+      frameworkUrl: buildUrl + "/7c98802798deead8b953fc761f2e0bf0.framework.js.unityweb",
+      codeUrl: buildUrl + "/7d7c66158c8bbcbb37a54cfea0d7d1fa.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       fullscreenElementID: fullscreenContainer.id,
       companyName: "DefaultCompany",
@@ -88,7 +126,7 @@
     };
 
     const loader = document.createElement("script");
-    loader.src = buildUrl + "/53dc8317b148f0831950afd5b3e12fe1.loader.js";
+    loader.src = buildUrl + "/d4f529053c7404c7a1172d7bde6c9f88.loader.js";
     loader.onerror = () => showBanner("Unable to load the game.", "error");
     loader.onload = () => {
       createUnityInstance(canvas, config, progress => {
